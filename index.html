@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tiempo para lo esencial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #101d36;
+    --bg-2: #0c1628;
+    --panel: #182a4b;
+    --panel-2: #1e3358;
+    --border: rgba(244,239,230,0.10);
+    --text: #f4efe6;
+    --text-muted: #9fb0ce;
+    --accent: #e4a93b;
+    --accent-soft: rgba(228,169,59,0.16);
+    --sage: #8fae9a;
+    --danger: #d97b6c;
+    --radius: 14px;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,h2,h3{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  #app{ max-width: 640px; margin: 0 auto; padding: 28px 20px 80px; }
+  .nav{
+    display:flex; gap:4px; background: var(--panel);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding:4px; margin-bottom: 32px;
+  }
+  .nav button{
+    flex:1; border:none; background:transparent; color: var(--text-muted);
+    font-family:'Inter'; font-size:14px; font-weight:500;
+    padding:10px 14px; border-radius:999px; cursor:pointer;
+    transition: background .2s, color .2s;
+  }
+  .nav button.active{ background: var(--accent); color: #1a1305; }
+  .hero{ position:relative; padding: 18px 0 30px; text-align:left; }
+  .hero::before{
+    content:''; position:absolute; top:-40px; left:-60px; width:260px; height:260px;
+    background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
+    pointer-events:none;
+  }
+  .glyph{ margin-bottom: 14px; }
+  .hero h1{ font-size: 30px; line-height: 1.15; max-width: 22ch; position:relative; }
+  .hero p{ color: var(--text-muted); font-size: 15px; max-width: 46ch; margin-top:12px; position:relative; }
+  .card{
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px; margin-bottom: 18px;
+  }
+  .card h2{ font-size: 18px; margin-bottom: 4px; }
+  .card .hint{ color: var(--text-muted); font-size: 13px; margin-bottom: 16px; }
+  .card .hint.strong{ color: var(--accent); font-weight:500; }
+  label.field{ display:block; margin-bottom: 14px; }
+  label.field span{ display:block; font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+  input[type=text]{
+    width:100%; background: var(--bg-2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 11px 12px; color: var(--text); font-family:'Inter'; font-size:15px;
+  }
+  input[type=text]:focus{ outline: 2px solid var(--accent); outline-offset: 1px; }
+  .scale-legend{ display:flex; justify-content:space-between; font-size:12px; color: var(--text-muted); margin-bottom:18px; padding: 0 2px; }
+  .rate-item{ margin-bottom: 20px; }
+  .rate-item .q-label{ font-size: 14.5px; margin-bottom: 9px; }
+  .rate-scale{ display:flex; gap:6px; }
+  .rate-scale input[type=radio]{ position:absolute; opacity:0; width:0; height:0; }
+  .rate-scale label{
+    flex:1; text-align:center; padding: 9px 0; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--bg-2);
+    color: var(--text-muted); font-size: 14px; cursor:pointer;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .rate-scale input[type=radio]:checked + label{
+    background: var(--accent); color:#1a1305; border-color: var(--accent); font-weight:600;
+  }
+  .time-row{ display:flex; align-items:center; gap:12px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .time-row:last-of-type{ border-bottom:none; }
+  .time-row .label{ flex:1; font-size: 14.5px; }
+  .time-row .label small{ display:block; color: var(--text-muted); font-size: 12px; margin-top:1px; }
+  .time-row input[type=number]{
+    width: 64px; background: var(--bg-2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px; color: var(--text); text-align:center; font-family:'Inter'; font-size:14px;
+  }
+  .total-row{ display:flex; justify-content: space-between; align-items:center; margin-top:14px; padding-top:14px; border-top: 1px solid var(--border); font-size:13.5px; color: var(--text-muted); }
+  .total-row b{ color: var(--sage); }
+  .total-row.warn b{ color: var(--danger); }
+  .total-row.ok b{ color: var(--sage); }
+  button.primary{
+    width:100%; background: var(--accent); color:#1a1305; border:none;
+    border-radius: 999px; padding: 15px; font-family:'Inter'; font-weight:600; font-size:15px;
+    cursor:pointer; transition: opacity .15s;
+  }
+  button.primary:hover{ opacity:.9; }
+  button.primary:disabled{ opacity:.4; cursor:not-allowed; }
+  button.ghost{
+    width:100%; background:transparent; color: var(--text-muted); border:1px solid var(--border);
+    border-radius:999px; padding:12px; font-family:'Inter'; font-size:14px; cursor:pointer; margin-top:10px;
+  }
+  .thanks{ text-align:center; padding: 60px 10px; }
+  .thanks h2{ font-size:22px; margin-bottom:10px; }
+  .thanks p{ color: var(--text-muted); font-size:14.5px; }
+  .stat-row{ display:flex; gap:12px; margin-bottom:20px; }
+  .stat{ flex:1; background: var(--panel); border:1px solid var(--border); border-radius: var(--radius); padding:16px; text-align:center; }
+  .stat b{ display:block; font-family:'Fraunces'; font-size:26px; }
+  .stat span{ color: var(--text-muted); font-size:12.5px; }
+  .bar-item{ margin-bottom: 14px; }
+  .bar-item .bar-label{ display:flex; justify-content:space-between; font-size: 13.5px; margin-bottom:6px; }
+  .bar-item .bar-label span:last-child{ color: var(--text-muted); }
+  .bar-track{ background: var(--bg-2); border-radius:6px; height:10px; overflow:hidden; }
+  .bar-fill{ height:100%; border-radius:6px; width:0%; background: var(--sage); transition: width .8s cubic-bezier(.2,.8,.2,1); }
+  .bar-fill.gold{ background: var(--accent); }
+  .callout{
+    background: var(--panel-2); border:1px solid var(--border); border-left: 3px solid var(--accent);
+    border-radius: 10px; padding:16px 18px; font-size: 14px; color: var(--text); margin-top:6px;
+  }
+  .callout b{ color: var(--accent); }
+  .empty{ text-align:center; padding: 50px 10px; color: var(--text-muted); }
+  .empty h3{ color: var(--text); margin-bottom:8px; font-size:18px; }
+  [hidden]{ display:none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <nav class="nav">
+    <button id="tab-survey" class="active">Encuesta</button>
+    <button id="tab-results">Resultados</button>
+  </nav>
+  <div id="view-survey">
+    <div id="survey-form">
+      <div class="hero">
+        <svg class="glyph" width="40" height="40" viewBox="0 0 40 40" fill="none">
+          <path d="M4 26C4 26 10 14 20 14C30 14 36 26 36 26" stroke="#e4a93b" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="20" cy="14" r="4.5" stroke="#e4a93b" stroke-width="1.6"/>
+          <line x1="4" y1="31" x2="36" y2="31" stroke="#e4a93b" stroke-width="1.2" opacity="0.5"/>
+        </svg>
+        <h1>¿A dónde va tu tiempo?</h1>
+        <p>Antes de hablar de calidad de vida, veamos con honestidad cómo usamos las horas de la semana — y qué nos mueve a apartar un momento para leer, meditar u orar.</p>
+      </div>
+      <div class="card">
+        <label class="field">
+          <span>Tu nombre (opcional)</span>
+          <input type="text" id="nombre" placeholder="Puedes dejarlo en blanco">
+        </label>
+      </div>
+      <div class="card">
+        <h2>¿Qué tan motivante es cada razón para ti?</h2>
+        <div class="hint">Califica cada una del 1 al 5, donde 5 es lo más motivante.</div>
+        <div class="scale-legend"><span>1 = poco motivante</span><span>5 = muy motivante</span></div>
+        <div id="motivaciones-grid"></div>
+        <label class="field" style="margin-top:8px;">
+          <span>Otra razón (opcional)</span>
+          <input type="text" id="otra-motivacion" placeholder="Escríbela aquí">
+        </label>
+      </div>
+      <div class="card">
+        <h2>Tu semana promedio</h2>
+        <div class="hint strong">Llena esto con honestidad y procura que el total sume las 168 horas de una semana completa.</div>
+        <div id="tiempo-grid"></div>
+        <div class="total-row" id="total-row">
+          <span id="total-label">Total de la semana</span>
+          <b id="total-value">0 / 168 h</b>
+        </div>
+      </div>
+      <button class="primary" id="btn-submit" disabled>Enviar mis respuestas</button>
+    </div>
+    <div id="survey-thanks" class="thanks" hidden>
+      <h2>Gracias por compartir esto.</h2>
+      <p>Tu respuesta quedó guardada correctamente en este navegador.</p>
+      <button class="ghost" id="btn-view-results">Ver resultados</button>
+    </div>
+  </div>
+  <div id="view-results" hidden>
+    <div class="hero" style="padding-bottom:14px;">
+      <h1 style="font-size:26px;">Lo que dice el grupo</h1>
+      <p>Resultados disponibles para las respuestas guardadas en este navegador.</p>
+    </div>
+    <div id="results-loading" class="empty"><p>Cargando respuestas…</p></div>
+    <div id="results-empty" class="empty" hidden>
+      <h3>Todavía no hay respuestas</h3>
+      <p>En cuanto alguien complete la encuesta, aparecerá aquí.</p>
+    </div>
+    <div id="results-content" hidden>
+      <div class="stat-row">
+        <div class="stat"><b id="stat-count">0</b><span>respuestas</span></div>
+        <div class="stat"><b id="stat-med">0h</b><span>lectura/meditación/oración prom. por semana</span></div>
+      </div>
+      <div class="card">
+        <h2>Principales motivaciones</h2>
+        <div class="hint">Puntuación promedio del grupo, escala de 1 a 5</div>
+        <div id="motiv-bars"></div>
+      </div>
+      <div class="card">
+        <h2>Uso del tiempo, horas promedio por semana</h2>
+        <div class="hint">Lectura, meditación u oración resaltada en dorado</div>
+        <div id="time-bars"></div>
+      </div>
+      <div class="callout" id="insight-box"></div>
+    </div>
+    <button class="ghost" id="btn-refresh">Actualizar resultados</button>
+  </div>
+</div>
+<script>
+const MOTIVATIONS = [
+  {id:'relacion_dios', label:'Relación personal con Dios'},
+  {id:'resolucion', label:'Resolución de problemas'},
+  {id:'decisiones', label:'Tomar decisiones'},
+  {id:'paz', label:'Paz interior y calma'},
+  {id:'gratitud', label:'Practicar la gratitud'},
+  {id:'comunidad', label:'Sentido de comunidad'},
+  {id:'sabiduria', label:'Búsqueda de sabiduría'},
+  {id:'disciplina', label:'Disciplina o hábito personal'},
+  {id:'crecimiento', label:'Crecimiento personal'},
+];
+const TIME_CATEGORIES = [
+  {id:'sueno', label:'Sueño', flexible:false},
+  {id:'trabajo', label:'Trabajo o estudio', flexible:false},
+  {id:'traslados', label:'Traslados', flexible:true},
+  {id:'hogar', label:'Tareas del hogar', flexible:true},
+  {id:'familia', label:'Familia y relaciones primarias', flexible:false},
+  {id:'pantallas', label:'Pantallas y redes sociales', flexible:true},
+  {id:'ejercicio', label:'Ejercicio y cuidado personal', flexible:false},
+  {id:'meditacion', label:'Lectura, meditación u oración', flexible:false, target:true},
+  {id:'amistades', label:'Amistades o relaciones secundarias', flexible:true},
+  {id:'aficiones', label:'Aficiones', flexible:true},
+  {id:'biblicos', label:'Estudios bíblicos', flexible:false},
+];
+const WEEK_HOURS = 168;
+const TOLERANCE = 1;
+const STORAGE_KEY = 'encuesta:respuestas';
+async function storageGet(key){
+  if(window.storage && typeof window.storage.get === 'function'){
+    return await window.storage.get(key, true);
+  }
+  const value = localStorage.getItem(key);
+  return value === null ? null : { value };
+}
+async function storageSet(key, value){
+  if(window.storage && typeof window.storage.set === 'function'){
+    return await window.storage.set(key, value, true);
+  }
+  localStorage.setItem(key, value);
+  return { value };
+}
+const motivGrid = document.getElementById('motivaciones-grid');
+MOTIVATIONS.forEach(m=>{
+  const wrap = document.createElement('div');
+  wrap.className = 'rate-item';
+  let scaleHtml = '<div class="rate-scale">';
+  for(let v=1; v<=5; v++){
+    scaleHtml += `<input type="radio" name="rate_${m.id}" id="rate_${m.id}_${v}" value="${v}"><label for="rate_${m.id}_${v}">${v}</label>`;
+  }
+  scaleHtml += '</div>';
+  wrap.innerHTML = `<div class="q-label">${m.label}</div>${scaleHtml}`;
+  motivGrid.appendChild(wrap);
+});
+const timeGrid = document.getElementById('tiempo-grid');
+TIME_CATEGORIES.forEach(c=>{
+  const row = document.createElement('div');
+  row.className = 'time-row';
+  row.innerHTML = `<div class="label">${c.label}${c.note ? `<small>${c.note}</small>` : ''}</div><input type="number" min="0" max="168" step="0.5" value="0" data-id="${c.id}">`;
+  timeGrid.appendChild(row);
+});
+function updateTotal(){
+  const inputs = timeGrid.querySelectorAll('input[type=number]');
+  let total = 0;
+  inputs.forEach(i=> total += parseFloat(i.value || 0));
+  const totalRow = document.getElementById('total-row');
+  const withinRange = Math.abs(total - WEEK_HOURS) <= TOLERANCE;
+  document.getElementById('total-value').textContent = total.toFixed(1).replace('.0','') + ' / 168 h';
+  totalRow.classList.toggle('warn', !withinRange);
+  totalRow.classList.toggle('ok', withinRange);
+  document.getElementById('btn-submit').disabled = !withinRange;
+}
+timeGrid.addEventListener('input', updateTotal);
+updateTotal();
+document.getElementById('btn-submit').addEventListener('click', async ()=>{
+  const btn = document.getElementById('btn-submit');
+  const ratings = {};
+  let missing = false;
+  MOTIVATIONS.forEach(m=>{
+    const checked = motivGrid.querySelector(`input[name="rate_${m.id}"]:checked`);
+    if(!checked){ missing = true; }
+    else { ratings[m.id] = parseInt(checked.value, 10); }
+  });
+  if(missing){ alert('Califica del 1 al 5 todas las motivaciones antes de enviar.'); return; }
+  const otra = document.getElementById('otra-motivacion').value.trim();
+  const tiempos = {};
+  timeGrid.querySelectorAll('input[type=number]').forEach(i=>{ tiempos[i.dataset.id] = parseFloat(i.value || 0); });
+  btn.disabled = true;
+  btn.textContent = 'Enviando…';
+  const entry = {
+    id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+    nombre: document.getElementById('nombre').value.trim(), ratings, otraMotivacion: otra, tiempos, ts: Date.now()
+  };
+  try{
+    let arr = [];
+    try{ const r = await storageGet(STORAGE_KEY); arr = r ? JSON.parse(r.value) : []; }catch(e){ arr = []; }
+    arr.push(entry);
+    const res = await storageSet(STORAGE_KEY, JSON.stringify(arr));
+    if(!res) throw new Error('save failed');
+    document.getElementById('survey-form').hidden = true;
+    document.getElementById('survey-thanks').hidden = false;
+  }catch(e){
+    alert('No se pudo guardar tu respuesta. Intenta de nuevo.');
+    btn.disabled = false;
+    btn.textContent = 'Enviar mis respuestas';
+  }
+});
+const tabSurvey = document.getElementById('tab-survey');
+const tabResults = document.getElementById('tab-results');
+const viewSurvey = document.getElementById('view-survey');
+const viewResults = document.getElementById('view-results');
+function showSurvey(){ tabSurvey.classList.add('active'); tabResults.classList.remove('active'); viewSurvey.hidden = false; viewResults.hidden = true; }
+function showResults(){ tabResults.classList.add('active'); tabSurvey.classList.remove('active'); viewResults.hidden = false; viewSurvey.hidden = true; loadResults(); }
+tabSurvey.addEventListener('click', showSurvey);
+tabResults.addEventListener('click', showResults);
+document.getElementById('btn-view-results').addEventListener('click', showResults);
+document.getElementById('btn-refresh').addEventListener('click', loadResults);
+async function loadResults(){
+  const loading = document.getElementById('results-loading');
+  const empty = document.getElementById('results-empty');
+  const content = document.getElementById('results-content');
+  loading.hidden = false; empty.hidden = true; content.hidden = true;
+  let arr = [];
+  try{ const r = await storageGet(STORAGE_KEY); arr = r ? JSON.parse(r.value) : []; }catch(e){ arr = []; }
+  loading.hidden = true;
+  if(arr.length === 0){ empty.hidden = false; return; }
+  content.hidden = false;
+  renderResults(arr);
+}
+function renderResults(arr){
+  const n = arr.length;
+  document.getElementById('stat-count').textContent = n;
+  const sums = {}; const counts = {};
+  MOTIVATIONS.forEach(m=> { sums[m.id] = 0; counts[m.id] = 0; });
+  arr.forEach(r=>{
+    const ratings = r.ratings || {};
+    MOTIVATIONS.forEach(m=>{ if(typeof ratings[m.id] === 'number'){ sums[m.id] += ratings[m.id]; counts[m.id]++; } });
+  });
+  const motivSorted = MOTIVATIONS.map(m=>({...m, avg: counts[m.id] ? sums[m.id] / counts[m.id] : 0})).sort((a,b)=> b.avg - a.avg);
+  const motivBars = document.getElementById('motiv-bars');
+  motivBars.innerHTML = '';
+  motivSorted.forEach(m=>{
+    const pct = Math.round((m.avg / 5) * 100);
+    const el = document.createElement('div');
+    el.className = 'bar-item';
+    el.innerHTML = `<div class="bar-label"><span>${m.label}</span><span>${m.avg.toFixed(1)} / 5</span></div><div class="bar-track"><div class="bar-fill" style="width:0%"></div></div>`;
+    motivBars.appendChild(el);
+    requestAnimationFrame(()=> el.querySelector('.bar-fill').style.width = pct + '%');
+  });
+  const timeSums = {}; TIME_CATEGORIES.forEach(c=> timeSums[c.id] = 0);
+  arr.forEach(r=> TIME_CATEGORIES.forEach(c=> timeSums[c.id] += (r.tiempos && r.tiempos[c.id]) || 0));
+  const avgs = {}; TIME_CATEGORIES.forEach(c=> avgs[c.id] = timeSums[c.id] / n);
+  const maxAvg = Math.max(...Object.values(avgs), 1);
+  const timeBars = document.getElementById('time-bars');
+  timeBars.innerHTML = '';
+  TIME_CATEGORIES.forEach(c=>{
+    const val = avgs[c.id]; const pct = Math.round(100 * val / maxAvg);
+    const el = document.createElement('div'); el.className = 'bar-item';
+    el.innerHTML = `<div class="bar-label"><span>${c.label}</span><span>${val.toFixed(1).replace('.0','')} h</span></div><div class="bar-track"><div class="bar-fill ${c.target ? 'gold' : ''}" style="width:0%"></div></div>`;
+    timeBars.appendChild(el);
+    requestAnimationFrame(()=> el.querySelector('.bar-fill').style.width = pct + '%');
+  });
+  document.getElementById('stat-med').textContent = avgs.meditacion.toFixed(1).replace('.0','') + 'h';
+  const flexible = TIME_CATEGORIES.filter(c=> c.flexible);
+  let topFlex = flexible[0];
+  flexible.forEach(c=> { if(avgs[c.id] > avgs[topFlex.id]) topFlex = c; });
+  const medAvg = avgs.meditacion; const flexAvg = avgs[topFlex.id]; const insight = document.getElementById('insight-box');
+  let msg;
+  if(flexAvg > medAvg){
+    msg = `En promedio, el grupo dedica <b>${medAvg.toFixed(1).replace('.0','')} horas por semana</b> a lectura, meditación u oración, frente a <b>${flexAvg.toFixed(1).replace('.0','')} horas</b> en "${topFlex.label.toLowerCase()}". Ahí hay una oportunidad concreta: recortar unas horas de esa categoría podría ampliar de forma importante el tiempo de reflexión del grupo, sin robarle horas al sueño, el trabajo o la familia.`;
+  } else {
+    msg = `El grupo ya dedica en promedio <b>${medAvg.toFixed(1).replace('.0','')} horas por semana</b> a lectura, meditación u oración — más que a "${topFlex.label.toLowerCase()}". Vale la pena reconocerlo como un hábito que ya está presente, y conversar sobre cómo protegerlo.`;
+  }
+  insight.innerHTML = msg;
+}
+</script>
+</body>
+</html>
