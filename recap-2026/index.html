@@ -128,7 +128,7 @@ p b,li b{font-weight:600}
 
 <main class="marco" id="marco" aria-roledescription="carrusel" aria-label="Recap 2026 de Grupo GMVykon">
   <div class="barras" id="barras" aria-hidden="true"></div>
-  <div class="arriba"><span id="cuenta">1 / 16</span><button id="btnPausa" aria-pressed="false">Pausar</button></div>
+  <div class="arriba"><span id="cuenta">1 / 18</span><button id="btnPausa" aria-pressed="false">Pausar</button></div>
   <button class="zona atras" id="zAtras" aria-label="Historia anterior" tabindex="-1"></button>
   <button class="zona sig" id="zSig" aria-label="Historia siguiente" tabindex="-1"></button>
 
@@ -186,7 +186,36 @@ p b,li b{font-weight:600}
           <div><b data-n="63">63</b>comentarios</div>
           <div><b data-n="55">55</b>veces la compartieron</div>
         </div>
-        <p class="nota" style="margin-top:0">Solo cuenta lo que llevó pauta. Lo orgánico (publicaciones, seguidores y likes sin anuncio) todavía no está conectado.</p>
+        <p class="nota" style="margin-top:0">Solo cuenta lo que llevó pauta. Lo orgánico va en las dos historias que siguen.</p>
+      </div>
+    </section>
+
+    <!-- Comunidad -->
+    <section class="lamina t-rojo">
+      <div class="sube" style="display:flex;flex-direction:column;gap:3.2cqw;height:100%">
+        <p class="ceja">Comunidad en Facebook</p>
+        <h2>Cerramos el año con</h2>
+        <div class="cifra m" data-n="48204">48,204</div>
+        <p>seguidores entre las páginas de las cuatro marcas, al 29 de diciembre.</p>
+        <ul class="lista empuja" id="seguidores"></ul>
+        <p class="nota" style="margin-top:0">En Instagram, @gmvykon suma 1,487 seguidores. Grumesa, que se integra en enero de 2027, llega con 2,882 en Facebook.</p>
+      </div>
+    </section>
+
+    <!-- Instagram organico -->
+    <section class="lamina t-carbon">
+      <span class="fantasma">70</span>
+      <div class="sube" style="display:flex;flex-direction:column;gap:3.2cqw;height:100%">
+        <p class="ceja">Instagram &middot; @gmvykon &middot; orgánico</p>
+        <h2>Publicamos</h2>
+        <div class="cifra acento" data-n="70">70</div>
+        <p>veces en el año: 40 imágenes, 16 reels y 14 carruseles. Juntas sumaron <b>482 likes</b>.</p>
+        <div class="rejilla empuja">
+          <div><b class="acento">2.3 x</b>los likes de un reel frente a una imagen: 11 contra 5 en promedio</div>
+          <div><b data-n="50">50</b>likes del reel del 16 de octubre, la publicación del año</div>
+          <div><b data-n="49">49</b>likes del carrusel del 6 de agosto, el segundo lugar</div>
+          <div><b data-n="8">8</b>publicaciones en los meses más activos: marzo, mayo, septiembre y octubre</div>
+        </div>
       </div>
     </section>
 
@@ -360,7 +389,7 @@ p b,li b{font-weight:600}
         <h2 style="margin-top:22cqw;font-size:13cqw">Gracias por mover 2026</h2>
         <p>Sany vende el equipo, Vykon Transporte lo mueve, GMVykon lo iza y Creixer capacita a quien lo opera.</p>
         <p class="ceja acento">Grupo GMVykon, desde 1971</p>
-        <p class="nota"><b>De dónde salen los números.</b> Pauta de Google y Meta: Torre de Marketing, corte al 28 de diciembre. Tratos por marca y origen: Torre de Marketing, corte al 7 de diciembre. Tratos ganados de GMVykon: Pipedrive, al 29 de diciembre. Tareas: Notion. No incluye redes orgánicas, LinkedIn, TikTok ni YouTube.</p>
+        <p class="nota"><b>De dónde salen los números.</b> Pauta de Google y Meta: Torre de Marketing, corte al 28 de diciembre. Tratos por marca y origen: Torre de Marketing, corte al 7 de diciembre. Tratos ganados de GMVykon: Pipedrive, al 29 de diciembre. Tareas: Notion. Seguidores de Facebook e Instagram de @gmvykon: Meta, al 29 de diciembre. No incluye publicaciones orgánicas de Facebook, Instagram de las otras marcas, LinkedIn, TikTok ni YouTube.</p>
       </div>
     </section>
   </div>
@@ -373,6 +402,7 @@ const MESES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','
 const CLICS=[2395,7013,32591,53865,24723,24647,14690,34181,27254,13239,21523,21396];
 const MKT=[304,376,343,355,387,398,364,349,426,440,507];
 const ORIGENES=[['Google',1518],['WhatsApp',943],['Formulario web',864],['Página web',380],['Chat del sitio',216],['Facebook e Instagram',152],['Manychat',111],['Llamada a la oficina',84]];
+const SEGUIDORES=[['GMVykon',28072],['Creixer',11878],['Sany',7081],['Vykon Transporte',1173]];
 const fmt=(n,d=0)=>n.toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
 const corto=n=>n>=1000?fmt(n/1000,n>=10000?0:1)+' k':fmt(n);
 
@@ -384,6 +414,9 @@ function columnas(id,datos){
 columnas('colClics',CLICS); columnas('colMkt',MKT);
 document.getElementById('origenes').innerHTML=ORIGENES.map(([n,v],i)=>
   `<li><span>${n}</span><b>${fmt(v)}</b><i style="width:${v/ORIGENES[0][1]*100}%;animation-delay:${i*60}ms"></i></li>`).join('');
+
+document.getElementById('seguidores').innerHTML=SEGUIDORES.map(([n,v],i)=>
+  `<li><span>${n}</span><b>${fmt(v)}</b><i style="width:${v/SEGUIDORES[0][1]*100}%;animation-delay:${i*60}ms"></i></li>`).join('');
 
 const marco=document.getElementById('marco'),pista=document.getElementById('pista'),laminas=[...pista.children];
 const barras=document.getElementById('barras'),cuenta=document.getElementById('cuenta'),btnPausa=document.getElementById('btnPausa');
